@@ -4,7 +4,7 @@
 # 1. Copy this project (or at least the sync package + run_sync.py) to a path
 #    your HA can execute, e.g. /config/scripts/hevy2garmin/
 # 2. Create a Python venv there and install deps (see README), or use the
-#    system Python if you've installed garth/requests there.
+#    system Python if you've installed garminconnect/curl_cffi/requests there.
 # 3. Allow shell_command to run the script (see Home Assistant docs for
 #    allowlist_external_dirs / allowlist_external_commands if needed).
 # 4. Add the shell_command below.
@@ -16,5 +16,5 @@ shell_command:
 # --- Users config ---
 # All user credentials go in users.json (copy from users.json.example).
 # Set hevy_api_key (from Hevy Pro settings) and garmin_email / garmin_password.
-# For MFA accounts, create a garth session locally with garmin_login.py
-# and set garth_session_path in users.json.
+# For MFA accounts, create a session locally with garmin_login.py
+# and set garmin_session_path (or legacy garth_session_path) in users.json.

@@ -23,7 +23,7 @@ class HevyConfig:
 class GarminConfig:
     email: str
     password: str
-    # Optional: path to existing garth session (avoids re-auth)
+    # Optional: path to existing garminconnect token store (avoids re-auth)
     session_path: Optional[str] = None
 
 
@@ -94,7 +94,9 @@ def _load_config_from_file(path: Path) -> list[SyncConfig]:
                 days = max(1, min(365, int(u["days_back"])))
             except (TypeError, ValueError):
                 pass
-        session_path = (u.get("garth_session_path") or "").strip() or None
+        session_path = (
+            u.get("garmin_session_path") or u.get("garth_session_path") or ""
+        ).strip() or None
         state_file = (u.get("state_file") or "").strip()
         if not state_file:
             state_file = str(_PROJECT_ROOT / f"hevy_garmin_synced_{uid}.json")

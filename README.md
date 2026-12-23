@@ -5,7 +5,7 @@ Sync workouts from **Hevy** to **Garmin Connect** as strength training FIT activ
 ## Features
 
 - **Hevy**: fetch workouts via official API v1 (snake_case responses auto-normalized)
-- **Garmin**: upload FIT files via `garth` (OAuth session persistence, no re-login needed)
+- **Garmin**: upload FIT files via `garminconnect` (native DI OAuth2 auth + session persistence, no re-login needed)
 - **FIT builder**: custom binary encoder producing valid strength training activities with exercise names, sets, reps, and weights
 - **Exercise mapping**: auto-maps Hevy exercises to Garmin FIT categories using keyword heuristics; unknown exercises are recorded for manual review
 - **Multi-user**: configure one or many users in `users.json`; each synced independently
@@ -33,10 +33,10 @@ python run_sync.py
 If your Garmin account has MFA enabled (or login is blocked by CAPTCHA on a server), create a session locally first:
 
 ```bash
-python garmin_login.py <garmin_email> <garmin_password> ./garth_session_myname
+python garmin_login.py <garmin_email> <garmin_password> ./garmin_session_myname
 ```
 
-This prompts for MFA interactively. Then copy the session to the remote host and set `garth_session_path` in `users.json`. The sync script uses `garth.resume()` to authenticate without re-logging in; OAuth tokens auto-refresh.
+This prompts for MFA interactively and writes `garmin_tokens.json` into the directory. Then copy the session to the remote host and set `garmin_session_path` (legacy `garth_session_path` also still works) in `users.json`. The sync script reuses those tokens and refreshes them automatically.
 
 ### Environment variable
 
@@ -65,13 +65,13 @@ Uses PyScript to trigger a shell_command every 30 minutes. See **[homeassistant/
 sync/                  # Core sync package
   config.py            # User config from users.json
   hevy_client.py       # Hevy official API v1 client (with snake_case normalization)
-  garmin_upload.py     # Garmin upload via garth (auth-once pattern)
+  garmin_upload.py     # Garmin upload via garminconnect (auth-once pattern)
   fit_builder.py       # Binary FIT encoder for strength training activities
   exercise_mapping.py  # Auto-mapping + lookup for Hevy -> Garmin exercises
   run_sync.py          # Main orchestration (fetch, map, build, upload)
   sync_state.py        # Track synced workout IDs
 run_sync.py            # CLI entrypoint
-garmin_login.py        # One-time helper to create a garth session locally (for MFA)
+garmin_login.py        # One-time helper to create a garminconnect session locally (for MFA)
 test_upload.py         # Test script: build + upload a single workout
 users.json.example     # Example user config
 exercise_mapping.json.example  # Seed exercise mapping (30 common exercises)

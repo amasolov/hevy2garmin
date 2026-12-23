@@ -3,7 +3,8 @@ users.json
 .env
 *.env.local
 
-# Garth session tokens (contain OAuth credentials)
+# Garmin session tokens (contain OAuth credentials)
+garmin_session*/
 garth_session*/
 
 # State files (regenerated per-host)
