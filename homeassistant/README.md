@@ -5,7 +5,7 @@ Run the sync as a **scheduled job** using PyScript and a shell command.
 ## Why PyScript + shell_command?
 
 - **PyScript** gives you a clean `@time_trigger("cron(...)")` schedule in Python.
-- The actual sync runs in a **shell_command** so it uses your own Python environment (venv with `garth`, `requests`, etc.). Home Assistant's shell_command has a **60 second timeout**; the sync runs in the **background** (`nohup ... &`) so the command returns immediately and the sync keeps running.
+- The actual sync runs in a **shell_command** so it uses your own Python environment (venv with `garminconnect`, `curl_cffi`, `requests`, etc.). Home Assistant's shell_command has a **60 second timeout**; the sync runs in the **background** (`nohup ... &`) so the command returns immediately and the sync keeps running.
 
 ## Setup
 
@@ -33,7 +33,7 @@ python3 -m venv .venv
 
 1. Copy `users.json.example` to `users.json` in the script directory.
 2. Edit `users.json`: for each user set `id`, `hevy_api_key`, `garmin_email`, `garmin_password`.
-3. Set `garth_session_path` if using a pre-created garth session (recommended for MFA accounts).
+3. Set `garmin_session_path` (or legacy `garth_session_path`) if using a pre-created session (recommended for MFA accounts).
 
 **Do not commit `users.json`** -- keep credentials only on the machine.
 
@@ -43,18 +43,18 @@ If your Garmin account has MFA or you get CAPTCHA errors from the server:
 
 1. Run `garmin_login.py` **locally** (on your laptop, not the server):
    ```bash
-   python garmin_login.py <email> <password> ./garth_session_myname
+   python garmin_login.py <email> <password> ./garmin_session_myname
    ```
 2. Copy the session directory to HA:
    ```bash
-   scp -r ./garth_session_myname ha:/config/scripts/hevy2garmin/
+   scp -r ./garmin_session_myname ha:/config/scripts/hevy2garmin/
    ```
-3. Set `garth_session_path` in `users.json`:
+3. Set `garmin_session_path` in `users.json`:
    ```json
-   "garth_session_path": "/config/scripts/hevy2garmin/garth_session_myname"
+   "garmin_session_path": "/config/scripts/hevy2garmin/garmin_session_myname"
    ```
 
-The sync script uses `garth.resume()` with OAuth refresh tokens, so MFA is only needed once. Running the sync every 30 minutes keeps the tokens fresh.
+The sync script reuses `garmin_tokens.json` and proactively refreshes DI tokens, so MFA is only needed once. Running the sync every 30 minutes keeps the tokens fresh.
 
 ### 5. Add the shell command to Home Assistant
 
@@ -94,7 +94,7 @@ Reload PyScript (or restart HA) so the new script is loaded.
 | Actual sync             | `run_sync.py` via `shell_command.hevy_garmin_sync` |
 | Runs in background      | `nohup ... &` (avoids 60s timeout) |
 | Users & credentials     | `users.json` (copy from `users.json.example`) |
-| Garmin auth             | `garth_session_path` in `users.json` (create locally with `garmin_login.py`) |
+| Garmin auth             | `garmin_session_path` (or legacy `garth_session_path`) in `users.json` (create locally with `garmin_login.py`) |
 | Exercise mapping        | `exercise_mapping.json` (auto-updated each run with new exercises) |
 | Logs                    | `sync.log` next to the script |
 | Already-synced list     | `hevy_garmin_synced_{id}.json` per user |

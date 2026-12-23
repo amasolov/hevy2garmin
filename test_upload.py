@@ -3,7 +3,7 @@
 Test script: build a FIT file from a small hardcoded workout and upload to Garmin.
 Run locally with: python test_upload.py
 
-Uses the local garth session (garth_session_alexey/) for auth.
+Uses the local garminconnect session (garmin_session/) for auth.
 Saves the FIT file locally as test_workout.fit for inspection.
 """
 import json
@@ -61,7 +61,7 @@ TEST_WORKOUT = {
 }
 
 MAPPING_PATH = Path(__file__).resolve().parent / "exercise_mapping.json"
-SESSION_DIR = Path(__file__).resolve().parent / "garth_session_alexey"
+SESSION_DIR = Path(__file__).resolve().parent / "garmin_session"
 
 
 def debug_mapping():
@@ -111,22 +111,24 @@ def build_and_save(mapping):
 
 
 def upload(fit_bytes):
-    """Upload to Garmin using local session."""
-    import garth
+    """Upload to Garmin using local garminconnect session."""
+    from garminconnect import Garmin
 
-    if not SESSION_DIR.exists():
-        print(f"ERROR: No garth session at {SESSION_DIR}")
-        print("Run: python garmin_login.py <email> <password> ./garth_session_alexey")
+    token_file = SESSION_DIR / "garmin_tokens.json"
+    if not token_file.exists():
+        print(f"ERROR: No garminconnect session at {token_file}")
+        print(f"Run: python garmin_login.py <email> <password> {SESSION_DIR}")
         sys.exit(1)
 
-    garth.resume(str(SESSION_DIR))
+    client = Garmin()
+    client.login(tokenstore=str(SESSION_DIR))
     print(f"Garmin session resumed from {SESSION_DIR}")
-    print(f"Logged in as: {garth.client.username}")
+    display = getattr(client, "display_name", None) or getattr(client, "username", None)
+    print(f"Logged in as: {display}")
 
-    import io
-    f = io.BytesIO(fit_bytes)
-    f.name = "test_workout.fit"
-    result = garth.client.upload(f)
+    fit_path = Path(__file__).resolve().parent / "test_workout.fit"
+    fit_path.write_bytes(fit_bytes)
+    result = client.upload_activity(str(fit_path))
     print(f"\n=== Upload Result ===")
     print(json.dumps(result, indent=2))
 
